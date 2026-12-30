@@ -1,0 +1,6 @@
+[
+  {"description":"Fictional sufficient reserve","args":["10240","5120","1024","512","10"],"exit":0,"status":"policy-met"},
+  {"description":"Fictional allocation fits but percentage reserve fails","args":["10240","1024","512","0","10"],"exit":1,"status":"reserve-not-met"},
+  {"description":"Fictional allocation exceeds availability","args":["10240","512","1024","256","10"],"exit":1,"status":"insufficient-capacity"},
+  {"description":"Fictional invalid free capacity","args":["1024","2048","0","0","0"],"exit":2,"status":"invalid-input"}
+]
