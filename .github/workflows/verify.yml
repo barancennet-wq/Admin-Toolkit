@@ -1,0 +1,50 @@
+name: Admin Toolkit verification
+"on":
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: admin-toolkit-main-verification
+  cancel-in-progress: true
+
+jobs:
+  native-tests:
+    # Fail closed for non-public, fork, missing visibility or non-main events.
+    if: >-
+      github.repository == 'barancennet-wq/Admin-Toolkit' &&
+      github.repository_id == '1518560395' &&
+      github.event.repository.visibility == 'public' &&
+      toJSON(github.event.repository.private) == 'false' &&
+      toJSON(github.event.repository.fork) == 'false' &&
+      github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      POWERSHELL_TELEMETRY_OPTOUT: '1'
+    steps:
+      - name: Checkout exact triggering revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          clean: false
+          fetch-depth: 1
+          fetch-tags: false
+          lfs: false
+          submodules: false
+          set-safe-directory: false
+          allow-unsafe-pr-checkout: false
+      - name: Require actual native test evidence
+        shell: pwsh
+        run: |
+          if ($IsWindows) { python -I -B ci/run_ci.py }
+          else { python3 -I -B ci/run_ci.py }
+          exit $LASTEXITCODE
